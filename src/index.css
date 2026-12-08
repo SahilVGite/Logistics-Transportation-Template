@@ -1,1 +1,285 @@
 @import 'tailwindcss';
+
+/* ------------------------------------------------------------------
+   Northvane design tokens
+   Ink (near-black blue) + Bone (warm paper) + Signal (safety orange)
+   ------------------------------------------------------------------ */
+@theme {
+  --color-ink-950: #05070b;
+  --color-ink-900: #0a0e14;
+  --color-ink-850: #0e131b;
+  --color-ink-800: #131a24;
+  --color-ink-700: #1c2531;
+  --color-ink-600: #29333f;
+  --color-ink-500: #3a4552;
+
+  --color-steel-500: #687484;
+  --color-steel-400: #8b96a5;
+  --color-steel-300: #b2bbc6;
+  --color-steel-200: #d2d8df;
+
+  --color-bone-50: #f6f4f0;
+  --color-bone-100: #eeeae3;
+  --color-bone-200: #e0dad0;
+  --color-bone-300: #c9c1b4;
+
+  --color-signal-300: #ffa47e;
+  --color-signal-400: #ff7a45;
+  --color-signal-500: #ff5a1f;
+  --color-signal-600: #e5470e;
+  --color-signal-700: #b9370a;
+
+  --color-go-400: #3ddc97;
+  --color-go-500: #22c07d;
+  --color-caution-400: #ffc53d;
+
+  --font-display: 'Archivo Variable', ui-sans-serif, system-ui, sans-serif;
+  --font-sans: 'Inter Variable', ui-sans-serif, system-ui, sans-serif;
+  --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Consolas, monospace;
+
+  /* Fluid type scale */
+  --text-mega: clamp(3.4rem, 0.9rem + 10.4vw, 13.5rem);
+  --text-mega--line-height: 0.84;
+  --text-display-xl: clamp(2.9rem, 1rem + 7.4vw, 9.75rem);
+  --text-display-xl--line-height: 0.86;
+  --text-display-lg: clamp(2.4rem, 1rem + 5vw, 6.75rem);
+  --text-display-lg--line-height: 0.9;
+  --text-display-md: clamp(2rem, 1rem + 3.2vw, 4.5rem);
+  --text-display-md--line-height: 0.95;
+  --text-display-sm: clamp(1.6rem, 1rem + 1.9vw, 2.9rem);
+  --text-display-sm--line-height: 1.02;
+  --text-lead: clamp(1.075rem, 0.95rem + 0.55vw, 1.45rem);
+  --text-lead--line-height: 1.5;
+  --text-statement: clamp(1.6rem, 0.9rem + 2.7vw, 3.9rem);
+  --text-statement--line-height: 1.12;
+
+  --ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
+  --ease-in-out-quart: cubic-bezier(0.76, 0, 0.24, 1);
+
+  --animate-pulse-ring: pulse-ring 2.4s var(--ease-out-expo) infinite;
+  --animate-blink: blink 1.2s steps(2, start) infinite;
+
+  @keyframes pulse-ring {
+    0% {
+      transform: scale(0.6);
+      opacity: 0.9;
+    }
+    100% {
+      transform: scale(2.4);
+      opacity: 0;
+    }
+  }
+  @keyframes blink {
+    to {
+      visibility: hidden;
+    }
+  }
+}
+
+/* ------------------------------------------------------------------
+   Proportional desktop scaling
+   Desktop is designed on a 1440×900 canvas (90rem × 56.25rem). The root
+   size follows whichever of width or height is tighter, so every rem-based
+   size shrinks or grows together and the layout stays the same.
+   When adding desktop sizes, use rem (not px or vw) so they scale too.
+   ------------------------------------------------------------------ */
+@media (width >= 64rem) {
+  :root {
+    font-size: max(10px, min(1.1111vw, 1.7778svh));
+
+    /* The fluid type scale, frozen at its 1440px values */
+    --text-mega: 10.25rem;
+    --text-display-xl: 7.65rem;
+    --text-display-lg: 5.5rem;
+    --text-display-md: 3.9rem;
+    --text-display-sm: 2.7rem;
+    --text-lead: 1.45rem;
+    --text-statement: 3.35rem;
+  }
+}
+
+/* Expanded industrial headline style */
+@utility h-display {
+  font-family: var(--font-display);
+  font-stretch: 122%;
+  font-weight: 760;
+  letter-spacing: -0.025em;
+  text-transform: uppercase;
+}
+
+@utility h-display-narrow {
+  font-family: var(--font-display);
+  font-stretch: 100%;
+  font-weight: 650;
+  letter-spacing: -0.02em;
+}
+
+/* Mono micro-label, e.g. "LAT 51.95° N" */
+@utility label-mono {
+  font-family: var(--font-mono);
+  font-size: max(0.72rem, 9px);
+  line-height: 1.2;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+/* Page gutter + max width */
+@utility wrap {
+  width: 100%;
+  max-width: 1720px;
+  margin-inline: auto;
+  padding-inline: clamp(1.15rem, 3.6vw, 4rem);
+  @media (width >= 64rem) {
+    max-width: 107.5rem;
+    padding-inline: 3.25rem;
+  }
+}
+
+@utility section-y {
+  padding-block: clamp(5rem, 3rem + 9vw, 11rem);
+  @media (width >= 64rem) {
+    padding-block: 11rem;
+  }
+}
+
+/* Thin hairline used for dividers on dark backgrounds */
+@utility hairline {
+  border-color: color-mix(in oklab, var(--color-bone-50) 12%, transparent);
+}
+
+@utility text-outline {
+  -webkit-text-fill-color: transparent;
+  -webkit-text-stroke: 1.5px currentColor;
+}
+
+@layer base {
+  html {
+    background: var(--color-ink-950);
+    color: var(--color-bone-50);
+    font-family: var(--font-sans);
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    text-rendering: optimizeLegibility;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  body {
+    min-height: 100svh;
+    overflow-x: clip;
+  }
+
+  ::selection {
+    background: var(--color-signal-500);
+    color: var(--color-ink-950);
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--color-signal-500);
+    outline-offset: 3px;
+    border-radius: 4px;
+  }
+
+  img,
+  video {
+    user-select: none;
+    -webkit-user-drag: none;
+  }
+
+  button {
+    cursor: pointer;
+  }
+
+  /* Lenis smooth scroll */
+  html.lenis,
+  html.lenis body {
+    height: auto;
+  }
+  .lenis:not(.lenis-autoToggle).lenis-stopped {
+    overflow: clip;
+  }
+  .lenis [data-lenis-prevent] {
+    overscroll-behavior: contain;
+  }
+  .lenis.lenis-smooth iframe {
+    pointer-events: none;
+  }
+
+  /* Hide the native cursor only when the custom cursor is active */
+  html.has-cursor,
+  html.has-cursor * {
+    cursor: none !important;
+  }
+}
+
+/* Film grain overlay for a photographic, less "flat" feel */
+.grain::after {
+  content: '';
+  position: fixed;
+  inset: -50%;
+  z-index: 90;
+  pointer-events: none;
+  opacity: 0.055;
+  background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='180' height='180'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>");
+  animation: grain 1.2s steps(6) infinite;
+}
+
+@keyframes grain {
+  0% { transform: translate(0, 0); }
+  20% { transform: translate(-3%, 2%); }
+  40% { transform: translate(2%, -4%); }
+  60% { transform: translate(-4%, -1%); }
+  80% { transform: translate(3%, 3%); }
+  100% { transform: translate(0, 0); }
+}
+
+/* Mask wrappers produced by SplitText (mask: 'lines'); padding keeps descenders visible
+   under very tight display leading. */
+.split-line-mask {
+  padding-block: 0.08em 0.16em;
+  margin-block: -0.08em -0.16em;
+}
+
+/* Rolling text used by links and buttons: two stacked copies */
+.roll {
+  position: relative;
+  display: inline-flex;
+  overflow: hidden;
+}
+.roll > span {
+  display: block;
+  transition: transform 0.55s var(--ease-out-expo);
+}
+.roll > span + span {
+  position: absolute;
+  inset: 0;
+  transform: translateY(105%);
+}
+.group:hover .roll > span:first-child,
+.roll:hover > span:first-child {
+  transform: translateY(-105%);
+}
+.group:hover .roll > span + span,
+.roll:hover > span + span {
+  transform: translateY(0);
+}
+
+/* Hide scrollbars on horizontal draggable rails */
+.no-scrollbar {
+  scrollbar-width: none;
+}
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .grain::after {
+    animation: none;
+  }
+  .roll > span {
+    transition: none;
+  }
+}
+
+#nl-badge-frame {
+  display: none;
+}

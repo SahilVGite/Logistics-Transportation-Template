@@ -1,36 +1,45 @@
-import { useRef } from 'react'
-import { gsap, useGSAP } from './lib/gsap'
+import { useEffect } from 'react'
+import { Route, Routes } from 'react-router-dom'
+import Cursor from './components/Cursor'
+import Footer from './components/Footer'
+import Header from './components/Header'
+import Preloader from './components/Preloader'
+import { TransitionProvider } from './context/TransitionContext'
+import { ScrollTrigger } from './lib/gsap'
+import About from './pages/About'
+import Contact from './pages/Contact'
+import Home from './pages/Home'
+import NotFound from './pages/NotFound'
+import Services from './pages/Services'
+import Track from './pages/Track'
 
-function App() {
-  const container = useRef(null)
-
-  useGSAP(
-    () => {
-      gsap.from('.reveal', {
-        y: 40,
-        autoAlpha: 0,
-        duration: 0.8,
-        stagger: 0.15,
-        ease: 'power3.out',
-      })
-    },
-    { scope: container },
-  )
+export default function App() {
+  // Re-measure scroll positions once late assets (fonts, images) have settled.
+  useEffect(() => {
+    const refresh = () => ScrollTrigger.refresh()
+    window.addEventListener('load', refresh)
+    document.fonts?.ready.then(refresh)
+    return () => window.removeEventListener('load', refresh)
+  }, [])
 
   return (
-    <main
-      ref={container}
-      className="flex min-h-screen flex-col items-center justify-center gap-4 bg-slate-950 px-6 text-center text-white"
-    >
-      <h1 className="reveal text-4xl font-bold tracking-tight sm:text-6xl">
-        Logistics &amp; Transportation
-      </h1>
-      <p className="reveal max-w-md text-lg text-slate-400">
-        React, Tailwind CSS and GSAP are ready.
-      </p>
-      <span className="reveal h-1 w-24 rounded-full bg-amber-400" />
-    </main>
+    <TransitionProvider>
+      <div className="grain">
+        <Preloader />
+        <Cursor />
+        <Header />
+        <main id="main">
+          <Routes>
+            <Route path="/" element={<Home />} />
+            <Route path="/services" element={<Services />} />
+            <Route path="/about" element={<About />} />
+            <Route path="/track" element={<Track />} />
+            <Route path="/contact" element={<Contact />} />
+            <Route path="*" element={<NotFound />} />
+          </Routes>
+        </main>
+        <Footer />
+      </div>
+    </TransitionProvider>
   )
 }
-
-export default App
